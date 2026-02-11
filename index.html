@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>কাচ্চি ডাইন - অর্ডার করুন</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #d4a528;
+            --primary-dark: #b8911f;
+            --secondary: #2d2d2d;
+            --success: #28a745;
+            --danger: #dc3545;
+            --warning: #ffc107;
+            --info: #17a2b8;
+            --dark: #1a1a1a;
+            --whatsapp: #25D366;
+            --messenger: #00B2FF;
+            --ramadan: #1e6f5c;
+        }
+        
+        body {
+            font-family: 'Noto Sans Bengali', sans-serif;
+            background: #0f0f0f;
+            min-height: 100vh;
+            color: #fff;
+        }
+        
+        .app {
+            max-width: 480px;
+            margin: 0 auto;
+            min-height: 100vh;
+            background: var(--dark);
+            position: relative;
+            box-shadow: 0 0 30px rgba(0,0,0,0.5);
+            padding-bottom: 150px;
+        }
+        
+        /* Loader */
+        .loader {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            transition: 0.5s;
+        }
+        .loader.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+        .loader-icon {
+            width: 100px;
+            height: 100px;
+            background: #fff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 25px;
+            animation: pulse 1.5s infinite;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+        .loader-icon i { font-size: 50px; color: var(--primary); }
+        @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(0,0,0,0.2);
+            border-top-color: var(--dark);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .loader p { margin-top: 20px; font-size: 16px; color: var(--dark); font-weight: 600; }
+        
+        /* Shop Closed Overlay */
+        .shop-closed {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.95);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9998;
+            text-align: center;
+            padding: 30px;
+        }
+        .shop-closed.show { display: flex; }
+        .shop-closed-icon {
+            width: 120px;
+            height: 120px;
+            background: rgba(220,53,69,0.15);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 25px;
+        }
+        .shop-closed-icon i { font-size: 60px; color: var(--danger); }
+        .shop-closed h2 { color: var(--danger); font-size: 24px; margin-bottom: 12px; }
+        .shop-closed p { color: #888; font-size: 15px; line-height: 1.6; }
+        .shop-closed .contact-info {
+            margin-top: 25px;
+            padding: 20px;
+            background: var(--secondary);
+            border-radius: 15px;
+        }
+        .shop-closed .contact-info p { color: #aaa; font-size: 13px; margin-bottom: 12px; }
+        .shop-closed .contact-info a {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--whatsapp);
+            text-decoration: none;
+            font-weight: 600;
+        }
+        
+        /* Ramadan Banner */
+        .ramadan-banner {
+            background: linear-gradient(135deg, var(--ramadan), #289672);
+            padding: 18px 20px;
+            text-align: center;
+            display: none;
+            position: relative;
+            overflow: hidden;
+        }
+        .ramadan-banner.show { display: block; animation: slideDown 0.5s ease; }
+        @keyframes slideDown { from { transform: translateY(-100%); } to { transform: translateY(0); } }
+        .ramadan-banner::before, .ramadan-banner::after {
+            content: '✨';
+            position: absolute;
+            font-size: 40px;
+            opacity: 0.2;
+            animation: float 3s ease-in-out infinite;
+        }
+        .ramadan-banner::before { left: 10px; top: 5px; }
+        .ramadan-banner::after { right: 10px; bottom: 5px; content: '🌙'; animation-delay: 1s; }
+        @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        .ramadan-banner h3 { color: #fff; font-size: 18px; margin-bottom: 5px; position: relative; z-index: 1; }
+        .ramadan-banner p { color: rgba(255,255,255,0.9); font-size: 13px; position: relative; z-index: 1; }
+        
+        /* Header */
+        .cover {
+            width: 100%;
+            height: 180px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+        .cover::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 100px;
+            background: linear-gradient(to top, var(--dark), transparent);
+        }
+        
+        .header {
+            position: relative;
+            text-align: center;
+            padding: 0 20px 25px;
+            margin-top: -55px;
+            z-index: 10;
+        }
+        .logo {
+            width: 110px;
+            height: 110px;
+            background: #fff;
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+            border: 5px solid var(--primary);
+            overflow: hidden;
+            position: relative;
+        }
+        .logo img { width: 100%; height: 100%; object-fit: cover; }
+        .logo i { font-size: 50px; color: var(--primary); }
+        .header h1 { font-size: 28px; color: var(--primary); font-weight: 800; margin-bottom: 5px; }
+        .header .branch {
+            font-size: 14px;
+            color: #aaa;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .header .rating {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            margin-top: 10px;
+        }
+        .header .rating i { color: #ffc107; font-size: 14px; }
+        .header .rating span { color: #888; font-size: 12px; margin-left: 5px; }
+        
+        /* Contact Bar */
+        .contacts {
+            background: var(--secondary);
+            padding: 15px 12px;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .contact-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            padding: 10px 14px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: transform 0.2s;
+        }
+        .contact-btn:active { transform: scale(0.95); }
+        .contact-btn i { font-size: 14px; }
+        .contact-btn.whatsapp { background: rgba(37,211,102,0.15); color: var(--whatsapp); }
+        .contact-btn.phone { background: rgba(212,165,40,0.15); color: var(--primary); }
+        .contact-btn.facebook { background: rgba(24,119,242,0.15); color: #1877f2; }
+        .contact-btn.location { background: rgba(220,53,69,0.15); color: #ff6b6b; }
+        
+        /* Category Header */
+        .cat-header {
+            background: linear-gradient(90deg, var(--primary), var(--primary-dark), transparent);
+            padding: 14px 20px;
+            margin: 20px 15px 12px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .cat-header.ramadan { background: linear-gradient(90deg, var(--ramadan), #289672, transparent); }
+        .cat-header i { font-size: 22px; color: var(--dark); }
+        .cat-header h2 { font-size: 17px; color: var(--dark); font-weight: 700; }
+        .cat-header span {
+            margin-left: auto;
+            background: rgba(0,0,0,0.2);
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 11px;
+            color: var(--dark);
+            font-weight: 600;
+        }
+        
+        /* Menu Item */
+        .menu-item {
+            background: var(--secondary);
+            margin: 0 15px 15px;
+            border-radius: 16px;
+            padding: 18px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: transform 0.2s;
+        }
+        .menu-item:active { transform: scale(0.98); }
+        .menu-item.ramadan-item { border-left: 4px solid var(--ramadan); }
+        
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+        .item-name { font-size: 16px; font-weight: 700; flex: 1; line-height: 1.4; }
+        .item-badge {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: var(--dark);
+            font-size: 10px;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-weight: 700;
+            margin-left: 10px;
+            white-space: nowrap;
+        }
+        .item-badge.ramadan { background: linear-gradient(135deg, var(--ramadan), #289672); color: #fff; }
+        
+        .size-options {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        .size-btn {
+            flex: 1;
+            min-width: 85px;
+            padding: 12px 8px;
+            background: #3a3a3a;
+            border: 2px solid #4a4a4a;
+            border-radius: 12px;
+            color: #ccc;
+            font-size: 12px;
+            font-family: inherit;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s;
+        }
+        .size-btn:active { transform: scale(0.95); }
+        .size-btn.active {
+            background: rgba(212,165,40,0.15);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        .size-btn .person { display: block; font-weight: 700; margin-bottom: 4px; }
+        .size-btn .price { font-size: 15px; font-weight: 800; color: var(--primary); }
+        
+        .qty-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 15px;
+            border-top: 1px dashed #444;
+        }
+        .qty-box {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: #3a3a3a;
+            padding: 6px 14px;
+            border-radius: 30px;
+        }
+        .qty-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: var(--dark);
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s;
+        }
+        .qty-btn:active { transform: scale(0.9); }
+        .qty-btn:disabled { background: #555; cursor: not-allowed; }
+        .qty-num { font-size: 20px; font-weight: 800; min-width: 35px; text-align: center; }
+        .item-total { font-size: 20px; font-weight: 800; color: var(--primary); }
+        
+        /* Desserts Grid */
+        .dessert-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            padding: 0 15px 15px;
+        }
+        .dessert-card {
+            background: var(--secondary);
+            border-radius: 16px;
+            padding: 18px;
+            text-align: center;
+            transition: transform 0.2s;
+        }
+        .dessert-card:active { transform: scale(0.95); }
+        .dessert-icon { font-size: 35px; margin-bottom: 10px; }
+        .dessert-name { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+        .dessert-price { color: var(--primary); font-weight: 800; font-size: 17px; margin-bottom: 12px; }
+        .dessert-qty {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+        .dessert-qty .qty-btn { width: 32px; height: 32px; font-size: 16px; }
+        .dessert-qty .qty-num { font-size: 18px; min-width: 30px; }
+        
+        /* Customer Form */
+        .form-section {
+            background: var(--secondary);
+            margin: 20px 15px;
+            border-radius: 16px;
+            padding: 20px;
+        }
+        .form-section h3 {
+            font-size: 17px;
+            margin-bottom: 18px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #444;
+        }
+        .form-group { margin-bottom: 15px; }
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            color: #aaa;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        .form-group label span { color: var(--danger); }
+        .form-input {
+            width: 100%;
+            padding: 14px 16px;
+            background: #3a3a3a;
+            border: 2px solid #4a4a4a;
+            border-radius: 12px;
+            color: #fff;
+            font-size: 14px;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+        .form-input:focus { outline: none; border-color: var(--primary); }
+        textarea.form-input { resize: none; min-height: 80px; }
+        select.form-input { cursor: pointer; }
+        
+        /* Order Summary */
+        .summary {
+            background: var(--secondary);
+            margin: 20px 15px;
+            border-radius: 16px;
+            padding: 20px;
+            border: 2px solid var(--primary);
+            box-shadow: 0 5px 25px rgba(212,165,40,0.15);
+        }
+        .summary-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-bottom: 12px;
+            border-bottom: 1px dashed var(--primary);
+        }
+        .summary-items {
+            max-height: 200px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+        }
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            font-size: 14px;
+            border-bottom: 1px solid #3a3a3a;
+        }
+        .summary-row:last-child { border-bottom: none; }
+        .summary-row .label { color: #aaa; }
+        .summary-row .value { font-weight: 600; color: #fff; }
+        .summary-total {
+            display: flex;
+            justify-content: space-between;
+            padding-top: 15px;
+            margin-top: 10px;
+            border-top: 2px solid var(--primary);
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--primary);
+        }
+        .empty-cart {
+            text-align: center;
+            padding: 30px 20px;
+            color: #666;
+        }
+        .empty-cart i { font-size: 45px; margin-bottom: 12px; }
+        .empty-cart p { font-size: 14px; }
+        
+        /* Action Buttons */
+        .actions {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 480px;
+            padding: 15px;
+            background: linear-gradient(to top, var(--dark), rgba(26,26,26,0.98));
+            z-index: 100;
+        }
+        .action-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .action-row:last-child { margin-bottom: 0; }
+        .action-btn {
+            flex: 1;
+            padding: 15px 12px;
+            border: none;
+            border-radius: 14px;
+            font-size: 14px;
+            font-family: inherit;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: transform 0.2s;
+        }
+        .action-btn:active { transform: scale(0.95); }
+        .action-btn i { font-size: 18px; }
+        .btn-whatsapp { background: linear-gradient(135deg, #25D366, #128C7E); color: #fff; }
+        .btn-messenger { background: linear-gradient(135deg, #00B2FF, #006AFF); color: #fff; }
+        .btn-confirm { background: linear-gradient(135deg, var(--success), #20c997); color: #fff; }
+        .btn-cancel { background: linear-gradient(135deg, var(--danger), #c82333); color: #fff; }
+        
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 170px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            padding: 14px 28px;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: 600;
+            z-index: 10000;
+            transition: transform 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.3);
+        }
+        .toast.show { transform: translateX(-50%) translateY(0); }
+        .toast.success { background: var(--success); color: #fff; }
+        .toast.warning { background: var(--warning); color: var(--dark); }
+        .toast.error { background: var(--danger); color: #fff; }
+        
+        /* Modal */
+        .modal-bg {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.9);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            padding: 20px;
+        }
+        .modal-bg.show { display: flex; }
+        .modal {
+            background: var(--secondary);
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 350px;
+            width: 100%;
+            text-align: center;
+        }
+        .modal-icon { font-size: 65px; margin-bottom: 20px; }
+        .modal h3 { color: var(--primary); margin-bottom: 12px; font-size: 22px; }
+        .modal p { color: #888; font-size: 14px; margin-bottom: 25px; line-height: 1.5; }
+        .modal-btns { display: flex; gap: 12px; }
+        .modal-btn {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 14px;
+            font-family: inherit;
+        }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--dark); }
+        ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 3px; }
+    </style>
+</head>
+<body>
+    <!-- Loader -->
+    <div class="loader" id="loader">
+        <div class="loader-icon"><i class="fas fa-utensils"></i></div>
+        <div class="spinner"></div>
+        <p>মেনু লোড হচ্ছে...</p>
+    </div>
+    
+    <!-- Shop Closed Overlay -->
+    <div class="shop-closed" id="shopClosed">
+        <div class="shop-closed-icon"><i class="fas fa-store-slash"></i></div>
+        <h2>দোকান বন্ধ আছে!</h2>
+        <p>এই মুহূর্তে অর্ডার নেওয়া হচ্ছে না।<br>অনুগ্রহ করে পরে আবার চেষ্টা করুন।</p>
+        <div class="contact-info">
+            <p>যোগাযোগ করতে পারেন:</p>
+            <a href="#" id="closedWhatsapp"><i class="fab fa-whatsapp"></i> <span id="closedPhone">01810190892</span></a>
+        </div>
+    </div>
+    
+    <div class="app">
+        <!-- Ramadan Banner -->
+        <div class="ramadan-banner" id="ramadanBanner">
+            <h3>🌙 রমাদান মুবারক! 🌙</h3>
+            <p>বিশেষ ইফতার ও সেহরি মেনু চালু আছে</p>
+        </div>
+        
+        <!-- Cover & Header -->
+        <div class="cover" id="cover"></div>
+        <div class="header">
+            <div class="logo" id="logo"><i class="fas fa-utensils"></i></div>
+            <h1 id="appName">কাচ্চি ডাইন</h1>
+            <p class="branch"><i class="fas fa-map-marker-alt"></i> <span id="appBranch">মানিকগঞ্জ শাখা</span></p>
+            <div class="rating">
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star-half-alt"></i>
+                <span>(4.8 - 1.2k+ রিভিউ)</span>
+            </div>
+        </div>
+        
+        <!-- Contacts -->
+        <div class="contacts" id="contacts"></div>
+        
+        <!-- Menu Container -->
+        <div id="menuContainer"></div>
+        
+        <!-- Customer Form -->
+        <div class="form-section">
+            <h3><i class="fas fa-truck"></i> ডেলিভারি তথ্য</h3>
+            <div class="form-group">
+                <label>আপনার নাম <span>*</span></label>
+                <input type="text" class="form-input" id="custName" placeholder="সম্পূর্ণ নাম লিখুন">
+            </div>
+            <div class="form-group">
+                <label>মোবাইল নম্বর <span>*</span></label>
+                <input type="tel" class="form-input" id="custPhone" placeholder="01XXXXXXXXX">
+            </div>
+            <div class="form-group">
+                <label>ডেলিভারি এলাকা <span>*</span></label>
+                <select class="form-input" id="custArea" onchange="updateDelivery()">
+                    <option value="">-- এলাকা সিলেক্ট করুন --</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>বিস্তারিত ঠিকানা <span>*</span></label>
+                <textarea class="form-input" id="custAddress" placeholder="বাসা নম্বর, রাস্তার নাম, এলাকা..."></textarea>
+            </div>
+            <div class="form-group">
+                <label>বিশেষ নির্দেশনা (ঐচ্ছিক)</label>
+                <textarea class="form-input" id="custNote" placeholder="যেমন: কম তেল, বেশি ঝাল ইত্যাদি..."></textarea>
+            </div>
+        </div>
+        
+        <!-- Order Summary -->
+        <div class="summary">
+            <div class="summary-title"><i class="fas fa-receipt"></i> অর্ডার সামারি</div>
+            <div class="summary-items" id="summaryItems">
+                <div class="empty-cart">
+                    <i class="fas fa-shopping-basket"></i>
+                    <p>আপনার কার্ট খালি আছে</p>
+                </div>
+            </div>
+            <div class="summary-row">
+                <span class="label">সাবটোটাল</span>
+                <span class="value" id="subtotal">৳০</span>
+            </div>
+            <div class="summary-row">
+                <span class="label">ডেলিভারি (<span id="areaName">-</span>)</span>
+                <span class="value" id="deliveryCharge">৳০</span>
+            </div>
+            <div class="summary-total">
+                <span>সর্বমোট</span>
+                <span id="grandTotal">৳০</span>
+            </div>
+        </div>
+        
+        <!-- Action Buttons -->
+        <div class="actions">
+            <div class="action-row">
+                <button class="action-btn btn-whatsapp" onclick="sendWhatsApp()">
+                    <i class="fab fa-whatsapp"></i> WhatsApp
+                </button>
+                <button class="action-btn btn-messenger" onclick="sendMessenger()">
+                    <i class="fab fa-facebook-messenger"></i> Messenger
+                </button>
+            </div>
+            <div class="action-row">
+                <button class="action-btn btn-confirm" onclick="confirmOrder()">
+                    <i class="fas fa-check-circle"></i> অর্ডার কনফার্ম
+                </button>
+                <button class="action-btn btn-cancel" onclick="cancelOrder()">
+                    <i class="fas fa-times-circle"></i> বাতিল
+                </button>
+            </div>
+        </div>
+        
+        <!-- Toast -->
+        <div class="toast" id="toast"></div>
+        
+        <!-- Success Modal -->
+        <div class="modal-bg" id="successModal">
+            <div class="modal">
+                <div class="modal-icon" style="color:var(--success);"><i class="fas fa-check-circle"></i></div>
+                <h3>অর্ডার সফল হয়েছে!</h3>
+                <p>আপনার অর্ডার গ্রহণ করা হয়েছে।<br>শীঘ্রই আমরা আপনার সাথে যোগাযোগ করব।</p>
+                <div class="modal-btns">
+                    <button class="modal-btn" style="background:var(--success);color:#fff;" onclick="closeModal('successModal')">ধন্যবাদ!</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Cancel Modal -->
+        <div class="modal-bg" id="cancelModal">
+            <div class="modal">
+                <div class="modal-icon" style="color:var(--warning);"><i class="fas fa-exclamation-triangle"></i></div>
+                <h3>অর্ডার বাতিল করবেন?</h3>
+                <p>আপনার কার্টের সব আইটেম মুছে যাবে।</p>
+                <div class="modal-btns">
+                    <button class="modal-btn" style="background:#444;color:#fff;" onclick="closeModal('cancelModal')">না, রাখুন</button>
+                    <button class="modal-btn" style="background:var(--danger);color:#fff;" onclick="doCancel()">হ্যাঁ, বাতিল</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+    
+    <script>
+        // Firebase Config - আপনার config
+        const firebaseConfig = {
+            apiKey: "AIzaSyA8kcO0dpWdwryw9BMmfhDd-YYMPYaXbfE",
+            authDomain: "kacchi-dine-97914.firebaseapp.com",
+            databaseURL: "https://kacchi-dine-97914-default-rtdb.firebaseio.com",
+            projectId: "kacchi-dine-97914",
+            storageBucket: "kacchi-dine-97914.appspot.com",
+            messagingSenderId: "992626790682",
+            appId: "1:992626790682:web:08c91cac5416df87e75ca3"
+        };
+        
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+        
+        // State
+        let settings = {};
+        let locations = [];
+        let menuData = {};
+        let orders = [];
+        let cart = {};
+        let dessertCart = {};
+        let ramadanCart = {};
+        let deliveryFee = 0;
+        let sessionId = 'cust_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', init);
+        
+        function init() {
+            trackUser();
+            listen();
+        }
+        
+        // Track User
+        function trackUser() {
+            const userRef = db.ref('liveUsers/' + sessionId);
+            userRef.set({ timestamp: Date.now(), type: 'customer' });
+            userRef.onDisconnect().remove();
+            setInterval(() => userRef.update({ timestamp: Date.now() }), 30000);
+        }
+        
+        // Listen to Firebase
+        function listen() {
+            db.ref('settings').on('value', snap => {
+                if (snap.val()) {
+                    settings = snap.val();
+                    updateUI();
+                    checkShopStatus();
+                }
+                hideLoader();
+            });
+            
+            db.ref('locations').on('value', snap => {
+                if (snap.val()) {
+                    locations = Array.isArray(snap.val()) ? snap.val() : Object.values(snap.val());
+                    renderAreas();
+                }
+            });
+            
+            db.ref('menuData').on('value', snap => {
+                if (snap.val()) {
+                    menuData = snap.val();
+                    renderMenu();
+                }
+            });
+            
+            db.ref('orders').on('value', snap => {
+                orders = snap.val() ? (Array.isArray(snap.val()) ? snap.val() : Object.values(snap.val())) : [];
+            });
+        }
+        
+        function hideLoader() {
+            document.getElementById('loader').classList.add('hide');
+        }
+        
+        // Check Shop Status
+        function checkShopStatus() {
+            const closed = document.getElementById('shopClosed');
+            if (!settings.shopOpen) {
+                closed.classList.add('show');
+                document.getElementById('closedPhone').textContent = settings.whatsapp || '01810190892';
+                document.getElementById('closedWhatsapp').href = `https://wa.me/88${(settings.whatsapp || '').replace(/\D/g, '')}`;
+            } else {
+                closed.classList.remove('show');
+            }
+        }
+        
+        // Update UI
+        function updateUI() {
+            document.getElementById('appName').textContent = settings.appName || 'কাচ্চি ডাইন';
+            document.getElementById('appBranch').textContent = settings.branch || 'মানিকগঞ্জ শাখা';
+            
+            if (settings.coverImage) {
+                document.getElementById('cover').style.backgroundImage = `url(${settings.coverImage})`;
+            }
+            
+            const logo = document.getElementById('logo');
+            logo.innerHTML = settings.logoImage ? `<img src="${settings.logoImage}">` : '<i class="fas fa-utensils"></i>';
+            
+            // Ramadan Banner
+            const banner = document.getElementById('ramadanBanner');
+            if (settings.ramadanMode) {
+                banner.classList.add('show');
+            } else {
+                banner.classList.remove('show');
+            }
+            
+            renderContacts();
+        }
+        
+        // Render Contacts
+        function renderContacts() {
+            const box = document.getElementById('contacts');
+            const wa = (settings.whatsapp || '').replace(/\D/g, '');
+            const fb = settings.facebook || '#';
+            
+            box.innerHTML = `
+                <a href="#" class="contact-btn location"><i class="fas fa-map-marker-alt"></i> ${settings.address || 'মানিকগঞ্জ'}</a>
+                <a href="https://wa.me/88${wa}" target="_blank" class="contact-btn whatsapp"><i class="fab fa-whatsapp"></i> ${settings.whatsapp || ''}</a>
+                <a href="tel:${settings.phone || ''}" class="contact-btn phone"><i class="fas fa-phone-alt"></i> ${settings.phone || ''}</a>
+                <a href="${fb}" target="_blank" class="contact-btn facebook"><i class="fab fa-facebook-f"></i> Facebook</a>
+            `;
+        }
+        
+        // Render Areas
+        function renderAreas() {
+            const sel = document.getElementById('custArea');
+            sel.innerHTML = '<option value="">-- এলাকা সিলেক্ট করুন --</option>';
+            locations.forEach(a => {
+                sel.innerHTML += `<option value="${a.id}" data-charge="${a.charge}">${a.name} (ডেলিভারি: ৳${a.charge})</option>`;
+            });
+        }
+        
+        function updateDelivery() {
+            const sel = document.getElementById('custArea');
+            const opt = sel.options[sel.selectedIndex];
+            if (opt && opt.value) {
+                deliveryFee = parseInt(opt.dataset.charge) || 0;
+                const area = locations.find(a => a.id == opt.value);
+                document.getElementById('areaName').textContent = area ? area.name : '-';
+            } else {
+                deliveryFee = 0;
+                document.getElementById('areaName').textContent = '-';
+            }
+            updateSummary();
+        }
+        
+        // Render Menu
+        function renderMenu() {
+            const box = document.getElementById('menuContainer');
+            let html = '';
+            cart = {};
+            dessertCart = {};
+            ramadanCart = {};
+            
+            // Regular Categories
+            ['kacchi', 'biryani', 'tehari', 'polao', 'extra'].forEach(key => {
+                const cat = menuData[key];
+                if (!cat || !cat.items || !cat.items.length) return;
+                
+                html += `<div class="cat-header">
+                    <i class="fas ${cat.icon}"></i>
+                    <h2>${cat.name}</h2>
+                    <span>${cat.items.length} আইটেম</span>
+                </div>`;
+                
+                cat.items.forEach(item => {
+                    const prices = item.prices || {};
+                    const sizes = Object.keys(prices);
+                    if (!sizes.length) return;
+                    
+                    cart[item.id] = { size: sizes[0], price: prices[sizes[0]], qty: 0, name: item.name, unit: item.unit };
+                    html += renderItem(item, sizes, false);
+                });
+            });
+            
+            // Desserts
+            const desserts = menuData.desserts;
+            if (desserts && desserts.items && desserts.items.length) {
+                html += `<div class="cat-header">
+                    <i class="fas ${desserts.icon}"></i>
+                    <h2>${desserts.name}</h2>
+                    <span>${desserts.items.length} আইটেম</span>
+                </div>
+                <div class="dessert-grid">`;
+                
+                desserts.items.forEach(item => {
+                    dessertCart[item.id] = { qty: 0, price: item.price, name: item.name };
+                    html += `<div class="dessert-card">
+                        <div class="dessert-icon">🍨</div>
+                        <div class="dessert-name">${item.name}</div>
+                        <div class="dessert-price">৳${item.price}</div>
+                        <div class="dessert-qty">
+                            <button class="qty-btn" onclick="dessertQty('${item.id}',-1)" disabled><i class="fas fa-minus"></i></button>
+                            <span class="qty-num" id="dqty-${item.id}">0</span>
+                            <button class="qty-btn" onclick="dessertQty('${item.id}',1)"><i class="fas fa-plus"></i></button>
+                        </div>
+                    </div>`;
+                });
+                
+                html += '</div>';
+            }
+            
+            // Ramadan Menu
+            if (settings.ramadanMode && menuData.ramadan && menuData.ramadan.items && menuData.ramadan.items.length) {
+                const ramadan = menuData.ramadan;
+                
+                html += `<div class="cat-header ramadan">
+                    <i class="fas ${ramadan.icon}"></i>
+                    <h2>${ramadan.name}</h2>
+                    <span>${ramadan.items.length} আইটেম</span>
+                </div>`;
+                
+                ramadan.items.forEach(item => {
+                    const prices = item.prices || {};
+                    const sizes = Object.keys(prices);
+                    if (!sizes.length) return;
+                    
+                    ramadanCart[item.id] = { size: sizes[0], price: prices[sizes[0]], qty: 0, name: item.name };
+                    html += renderItem(item, sizes, true);
+                });
+            }
+            
+            box.innerHTML = html;
+            setupSizeEvents();
+            updateSummary();
+        }
+        
+        function renderItem(item, sizes, isRamadan) {
+            const itemClass = isRamadan ? 'menu-item ramadan-item' : 'menu-item';
+            const badgeClass = isRamadan ? 'item-badge ramadan' : 'item-badge';
+            const dataType = isRamadan ? 'ramadan' : 'regular';
+            
+            return `<div class="${itemClass}" data-id="${item.id}" data-type="${dataType}">
+                <div class="item-header">
+                    <span class="item-name">${item.name}</span>
+                    ${item.badge ? `<span class="${badgeClass}">${item.badge}</span>` : ''}
+                </div>
+                <div class="size-options">
+                    ${sizes.map((s, i) => `<button class="size-btn ${i === 0 ? 'active' : ''}" data-size="${s}" data-price="${item.prices[s]}">
+                        <span class="person">${item.unit || (s === '1' ? '১ জন' : s === '3' ? '৩ জন' : '৫ জন')}</span>
+                        <span class="price">৳${item.prices[s]}</span>
+                    </button>`).join('')}
+                </div>
+                <div class="qty-row">
+                    <div class="qty-box">
+                        <button class="qty-btn" onclick="itemQty('${item.id}', -1, ${isRamadan})" disabled><i class="fas fa-minus"></i></button>
+                        <span class="qty-num" id="qty-${item.id}">0</span>
+                        <button class="qty-btn" onclick="itemQty('${item.id}', 1, ${isRamadan})"><i class="fas fa-plus"></i></button>
+                    </div>
+                    <span class="item-total" id="total-${item.id}">৳০</span>
+                </div>
+            </div>`;
+        }
+        
+        function setupSizeEvents() {
+            document.querySelectorAll('.menu-item').forEach(item => {
+                const id = item.dataset.id;
+                const type = item.dataset.type;
+                const targetCart = type === 'ramadan' ? ramadanCart : cart;
+                
+                item.querySelectorAll('.size-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        item.querySelectorAll('.size-btn').forEach(b => b.classList.remove('active'));
+                        this.classList.add('active');
+                        
+                        if (targetCart[id]) {
+                            targetCart[id].size = this.dataset.size;
+                            targetCart[id].price = parseInt(this.dataset.price);
+                            updateItemDisplay(id, type === 'ramadan');
+                            updateSummary();
+                        }
+                    });
+                });
+            });
+        }
+        
+        function itemQty(id, delta, isRamadan) {
+            const targetCart = isRamadan ? ramadanCart : cart;
+            if (!targetCart[id]) return;
+            targetCart[id].qty = Math.max(0, targetCart[id].qty + delta);
+            updateItemDisplay(id, isRamadan);
+            updateSummary();
+        }
+        
+        function dessertQty(id, delta) {
+            if (!dessertCart[id]) return;
+            dessertCart[id].qty = Math.max(0, dessertCart[id].qty + delta);
+            document.getElementById(`dqty-${id}`).textContent = dessertCart[id].qty;
+            updateSummary();
+        }
+        
+        function updateItemDisplay(id, isRamadan) {
+            const targetCart = isRamadan ? ramadanCart : cart;
+            const qtyEl = document.getElementById(`qty-${id}`);
+            if (qtyEl) qtyEl.textContent = targetCart[id].qty;
+            
+            const total = targetCart[id].price * targetCart[id].qty;
+            const totalEl = document.getElementById(`total-${id}`);
+            if (totalEl) totalEl.textContent = `৳${total}`;
+            
+            // Update minus button
+            const item = document.querySelector(`.menu-item[data-id="${id}"]`);
+            if (item) {
+                const minusBtn = item.querySelector('.qty-btn');
+                if (minusBtn) minusBtn.disabled = targetCart[id].qty === 0;
+            }
+        }
+        
+        function updateSummary() {
+            let subtotal = 0;
+            let html = '';
+            let hasItems = false;
+            
+            // Regular items
+            Object.keys(cart).forEach(id => {
+                if (cart[id] && cart[id].qty > 0) {
+                    hasItems = true;
+                    const size = cart[id].unit || (cart[id].size === '1' ? '১জন' : cart[id].size === '3' ? '৩জন' : '৫জন');
+                    const total = cart[id].price * cart[id].qty;
+                    subtotal += total;
+                    html += `<div class="summary-row"><span class="label">${cart[id].name} (${size}) ×${cart[id].qty}</span><span class="value">৳${total}</span></div>`;
+                }
+            });
+            
+            // Desserts
+            Object.keys(dessertCart).forEach(id => {
+                if (dessertCart[id] && dessertCart[id].qty > 0) {
+                    hasItems = true;
+                    const total = dessertCart[id].price * dessertCart[id].qty;
+                    subtotal += total;
+                    html += `<div class="summary-row"><span class="label">${dessertCart[id].name} ×${dessertCart[id].qty}</span><span class="value">৳${total}</span></div>`;
+                }
+            });
+            
+            // Ramadan items
+            Object.keys(ramadanCart).forEach(id => {
+                if (ramadanCart[id] && ramadanCart[id].qty > 0) {
+                    hasItems = true;
+                    const size = ramadanCart[id].size === '1' ? '১জন' : ramadanCart[id].size === '3' ? '৩জন' : '৫জন';
+                    const total = ramadanCart[id].price * ramadanCart[id].qty;
+                    subtotal += total;
+                    html += `<div class="summary-row"><span class="label">🌙 ${ramadanCart[id].name} (${size}) ×${ramadanCart[id].qty}</span><span class="value">৳${total}</span></div>`;
+                }
+            });
+            
+            document.getElementById('summaryItems').innerHTML = hasItems ? html : '<div class="empty-cart"><i class="fas fa-shopping-basket"></i><p>আপনার কার্ট খালি আছে</p></div>';
+            document.getElementById('subtotal').textContent = `৳${subtotal}`;
+            document.getElementById('deliveryCharge').textContent = `৳${deliveryFee}`;
+            document.getElementById('grandTotal').textContent = `৳${subtotal + deliveryFee}`;
+        }
+        
+        // Order Functions
+        function getOrderData() {
+            const name = document.getElementById('custName').value.trim();
+            const phone = document.getElementById('custPhone').value.trim();
+            const sel = document.getElementById('custArea');
+            const areaOpt = sel.options[sel.selectedIndex];
+            const areaName = areaOpt && areaOpt.value ? areaOpt.text.split(' (')[0] : '';
+            const address = document.getElementById('custAddress').value.trim();
+            const note = document.getElementById('custNote').value.trim();
+            
+            let items = [];
+            let subtotal = 0;
+            
+            Object.keys(cart).forEach(id => {
+                if (cart[id] && cart[id].qty > 0) {
+                    const size = cart[id].unit || (cart[id].size === '1' ? '১জন' : cart[id].size === '3' ? '৩জন' : '৫জন');
+                    const total = cart[id].price * cart[id].qty;
+                    subtotal += total;
+                    items.push({ name: `${cart[id].name} (${size})`, qty: cart[id].qty, total });
+                }
+            });
+            
+            Object.keys(dessertCart).forEach(id => {
+                if (dessertCart[id] && dessertCart[id].qty > 0) {
+                    const total = dessertCart[id].price * dessertCart[id].qty;
+                    subtotal += total;
+                    items.push({ name: dessertCart[id].name, qty: dessertCart[id].qty, total });
+                }
+            });
+            
+            Object.keys(ramadanCart).forEach(id => {
+                if (ramadanCart[id] && ramadanCart[id].qty > 0) {
+                    const size = ramadanCart[id].size === '1' ? '১জন' : ramadanCart[id].size === '3' ? '৩জন' : '৫জন';
+                    const total = ramadanCart[id].price * ramadanCart[id].qty;
+                    subtotal += total;
+                    items.push({ name: `🌙 ${ramadanCart[id].name} (${size})`, qty: ramadanCart[id].qty, total });
+                }
+            });
+            
+            return {
+                name, phone, areaName, address, note, items,
+                subtotal, delivery: deliveryFee, total: subtotal + deliveryFee
+            };
+        }
+        
+        function validate() {
+            if (!settings.shopOpen) {
+                toast('দোকান বন্ধ আছে!', 'error');
+                return false;
+            }
+            
+            const data = getOrderData();
+            
+            if (!data.name) { toast('আপনার নাম লিখুন', 'warning'); return false; }
+            if (!data.phone) { toast('মোবাইল নম্বর দিন', 'warning'); return false; }
+            if (!data.areaName) { toast('এলাকা সিলেক্ট করুন', 'warning'); return false; }
+            if (!data.address) { toast('ঠিকানা লিখুন', 'warning'); return false; }
+            if (!data.items.length) { toast('কিছু অর্ডার করুন', 'warning'); return false; }
+            
+            return true;
+        }
+        
+        function buildMessage() {
+            const data = getOrderData();
+            
+            let msg = `🍽️ *${settings.appName || 'কাচ্চি ডাইন'}*\n`;
+            msg += `━━━━━━━━━━━━━━━\n\n`;
+            msg += `👤 *নাম:* ${data.name}\n`;
+            msg += `📞 *মোবাইল:* ${data.phone}\n`;
+            msg += `📍 *এলাকা:* ${data.areaName}\n`;
+            msg += `🏠 *ঠিকানা:* ${data.address}\n`;
+            if (data.note) msg += `📝 *নোট:* ${data.note}\n`;
+            msg += `\n━━━━━━━━━━━━━━━\n`;
+            msg += `🛒 *অর্ডার লিস্ট:*\n\n`;
+            
+            data.items.forEach(item => {
+                msg += `• ${item.name} × ${item.qty} = ৳${item.total}\n`;
+            });
+            
+            msg += `\n━━━━━━━━━━━━━━━\n`;
+            msg += `📦 সাবটোটাল: ৳${data.subtotal}\n`;
+            msg += `🚚 ডেলিভারি: ৳${data.delivery}\n`;
+            msg += `━━━━━━━━━━━━━━━\n`;
+            msg += `💰 *সর্বমোট: ৳${data.total}*\n`;
+            
+            return msg;
+        }
+        
+        function sendWhatsApp() {
+            if (!validate()) return;
+            const msg = buildMessage();
+            const wa = (settings.whatsapp || '').replace(/\D/g, '');
+            window.open(`https://wa.me/88${wa}?text=${encodeURIComponent(msg)}`, '_blank');
+        }
+        
+        function sendMessenger() {
+            if (!validate()) return;
+            const fb = settings.facebook || '';
+            const msgUrl = fb.replace('facebook.com', 'm.me').replace('www.', '');
+            window.open(msgUrl, '_blank');
+            toast('Messenger এ অর্ডার পাঠান', 'success');
+        }
+        
+        function confirmOrder() {
+            if (!validate()) return;
+            
+            const data = getOrderData();
+            
+            const order = {
+                id: 'KD' + Date.now().toString().slice(-6),
+                customer: {
+                    name: data.name,
+                    phone: data.phone,
+                    location: data.areaName,
+                    address: data.address,
+                    note: data.note
+                },
+                items: data.items,
+                subtotal: data.subtotal,
+                delivery: data.delivery,
+                total: data.total,
+                status: 'pending',
+                time: new Date().toLocaleString('bn-BD')
+            };
+            
+            orders.unshift(order);
+            
+            db.ref('orders').set(orders).then(() => {
+                // Send to WhatsApp
+                const msg = buildMessage();
+                const wa = (settings.whatsapp || '').replace(/\D/g, '');
+                window.open(`https://wa.me/88${wa}?text=${encodeURIComponent(msg)}`, '_blank');
+                
+                // Show success modal
+                openModal('successModal');
+                
+                // Reset form
+                resetOrder();
+            }).catch(err => {
+                console.error(err);
+                toast('অর্ডার সেভ করতে সমস্যা!', 'error');
+            });
+        }
+        
+        function cancelOrder() {
+            openModal('cancelModal');
+        }
+        
+        function doCancel() {
+            closeModal('cancelModal');
+            resetOrder();
+            toast('অর্ডার বাতিল হয়েছে', 'success');
+        }
+        
+        function resetOrder() {
+            document.getElementById('custName').value = '';
+            document.getElementById('custPhone').value = '';
+            document.getElementById('custArea').value = '';
+            document.getElementById('custAddress').value = '';
+            document.getElementById('custNote').value = '';
+            deliveryFee = 0;
+            document.getElementById('areaName').textContent = '-';
+            
+            // Reset carts
+            Object.keys(cart).forEach(id => {
+                if (cart[id]) {
+                    cart[id].qty = 0;
+                    updateItemDisplay(id, false);
+                }
+            });
+            
+            Object.keys(dessertCart).forEach(id => {
+                if (dessertCart[id]) {
+                    dessertCart[id].qty = 0;
+                    const el = document.getElementById(`dqty-${id}`);
+                    if (el) el.textContent = '0';
+                }
+            });
+            
+            Object.keys(ramadanCart).forEach(id => {
+                if (ramadanCart[id]) {
+                    ramadanCart[id].qty = 0;
+                    updateItemDisplay(id, true);
+                }
+            });
+            
+            updateSummary();
+        }
+        
+        // Utils
+        function openModal(id) {
+            document.getElementById(id).classList.add('show');
+        }
+        
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('show');
+        }
+        
+        function toast(msg, type = 'success') {
+            const t = document.getElementById('toast');
+            t.innerHTML = `<i class="fas fa-${type === 'success' ? 'check-circle' : type === 'warning' ? 'exclamation-triangle' : 'times-circle'}"></i> ${msg}`;
+            t.className = `toast ${type} show`;
+            setTimeout(() => t.classList.remove('show'), 3000);
+        }
+    </script>
+</body>
+</html>
